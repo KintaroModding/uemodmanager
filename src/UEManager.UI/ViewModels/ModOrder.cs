@@ -19,6 +19,12 @@ public enum ModStateFilter
     All,
     Enabled,
     Disabled,
+
+    /// <summary>
+    /// The mods whose page has a newer version, as the update check or the openmods list found it. Its button shows only
+    /// while there are such mods, and the choice is not kept for the next start, when no check has run yet.
+    /// </summary>
+    Updatable,
 }
 
 /// <summary>

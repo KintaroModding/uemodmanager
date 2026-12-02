@@ -720,8 +720,16 @@ reverses the order: **Mod** A to Z, **Installed** newest first, **Status** enabl
 mods first, **Type** by its name, and **Integrity** with problems first (files
 changed, then missing, then in place, then off). Mods that are equal there go by
 their name. Left of the tags, **All**, **Enabled** and **Disabled** with their counts
-choose which mods the list shows; **Enabled** hides the disabled ones. The state,
-a tag and the search work together. The sort and the state stay after a restart.
+choose which mods the list shows; **Enabled** hides the disabled ones. While the
+update check or the openmods list found newer versions, **Updatable** with its count
+shows only those mods; it goes when the last of them is updated. The state, a tag
+and the search work together. The sort and the state stay after a restart, except
+Updatable: at the next start no check has run yet.
+
+A long page has a small tab on the window's bottom edge, at the right beside the
+scroll bar, with two arrows: up to the page's top and down to its bottom. An arrow
+that would not move the page is dimmed. The tab shows on pages at least half a window
+longer than the window.
 
 Below the list, a box counts the files in `~mods` that no mod in the list placed,
 such as a mod put in by hand. **Show files** lists them in the tree of their

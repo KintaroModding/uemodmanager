@@ -71,6 +71,33 @@ public class ModPageLinkTests : IDisposable
         Assert.Null(Details(model, SiteDownload, recommended: true).ModPageUrl);
     });
 
+    /// <summary>The Updatable button beside All, Enabled and Disabled (a player's wish, 2026-12-02).</summary>
+    [Fact]
+    public void The_updatable_button_shows_the_mods_with_an_update_and_goes_with_the_last() => With("https://example.test/game/mods/{id}", model =>
+    {
+        model.RefreshTagFilters();
+        Assert.DoesNotContain(model.StateFilters, filter => filter.Label.StartsWith("Updatable", StringComparison.Ordinal));
+
+        model.ShowModUpdates(Pages(("61", "1.0.2")));
+        var update = Row(model, SiteDownload);
+        var other = new ModItemViewModel(model, new ModRecord { Id = "b", Name = "Other", SourceFileName = "Other.zip" }, Path.Combine(folder, "library"));
+        model.Mods.Add(update);
+        model.Mods.Add(other);
+        model.RefreshTagFilters();
+
+        var button = Assert.Single(model.StateFilters, filter => filter.Label == "Updatable (1)");
+        button.Select.Execute(null);
+        Assert.Equal(ModStateFilter.Updatable, model.StateFilter);
+        Assert.Equal([update], model.ModsView.Cast<ModItemViewModel>());
+        // Not kept for the next start, when no check has run yet.
+        Assert.Null(AppSettings.Load(new AppPaths(Path.Combine(folder, "Data"))).ModsState);
+
+        // The check finds the installed version now: no update is left, and the list shows all mods again.
+        model.ShowModUpdates(Pages(("61", "1.0.1")));
+        Assert.Equal(ModStateFilter.All, model.StateFilter);
+        Assert.DoesNotContain(model.StateFilters, filter => filter.Label.StartsWith("Updatable", StringComparison.Ordinal));
+    });
+
     [Fact]
     public void The_update_box_shows_what_the_check_found() => With("https://example.test/game/mods/{id}", model =>
     {

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -57,6 +58,22 @@ public partial class MainWindow : Window
     }
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
+
+    /// <summary>
+    /// The arrows' tab on the window's bottom edge shows on a page at least half a window longer than the window. An arrow
+    /// that would not move the page, up at its top or down at its bottom, is dimmed, so the tab keeps its shape.
+    /// </summary>
+    private void OnPageScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        var scroll = PageScroll;
+        PageJumps.Visibility = scroll.ScrollableHeight >= scroll.ViewportHeight / 2 ? Visibility.Visible : Visibility.Collapsed;
+        PageTop.IsEnabled = scroll.VerticalOffset > 1;
+        PageBottom.IsEnabled = scroll.VerticalOffset < scroll.ScrollableHeight - 1;
+    }
+
+    private void OnPageTop(object sender, RoutedEventArgs e) => PageScroll.ScrollToTop();
+
+    private void OnPageBottom(object sender, RoutedEventArgs e) => PageScroll.ScrollToBottom();
 
     private void CanUseKeys(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = ViewModel is { HasOverlay: false };
 

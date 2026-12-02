@@ -2,6 +2,10 @@
 
 Bản tiếng Việt của CHANGELOG.md: giữ nguyên tiêu đề, mỗi thay đổi một dòng. Phiên bản chưa dịch hiển thị bằng tiếng Anh.
 
+## 2.6.0 (2026-12-02)
+- Trang Mod: khi kiểm tra cập nhật hoặc danh sách openmods tìm thấy phiên bản mới hơn, nút Có bản cập nhật cạnh Tất cả, Đã bật và Đã tắt chỉ hiển thị các mod đó
+- Trang dài có một thẻ ở cạnh dưới cửa sổ với mũi tên để lên đầu trang và xuống cuối trang
+
 ## 2.5.1 (2026-11-21)
 - Màn hình xem trước khi cài luôn bắt đầu từ đầu với mỗi bản tải, nên các lựa chọn luôn hiển thị
 

@@ -262,8 +262,10 @@
                         </Rectangle.Fill>
                     </Rectangle>
                 </Grid>
-                <ScrollViewer Grid.Row="1" Style="{StaticResource ScrollViewer.Overlay}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid MaxWidth="1120" Margin="48,0,48,28">
+                <ScrollViewer x:Name="PageScroll" Grid.Row="1" Style="{StaticResource ScrollViewer.Overlay}" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnPageScrollChanged">
+                    <!-- 40 below: room for the arrows' tab on the window's bottom edge at the end of a long page. -->
+                    <Grid MaxWidth="1120" Margin="48,0,48,40">
                         <views:HomeView Visibility="{Binding SelectedPage, Converter={StaticResource Page}, ConverterParameter=Home}" />
                         <views:ModsView x:Name="ModsPage" Visibility="{Binding SelectedPage, Converter={StaticResource Page}, ConverterParameter=Mods}" />
                         <views:Ue4ssView x:Name="Ue4ssPage" Visibility="{Binding SelectedPage, Converter={StaticResource Page}, ConverterParameter=Ue4ss}" />
@@ -274,6 +276,19 @@
                         <views:AboutView Visibility="{Binding SelectedPage, Converter={StaticResource Page}, ConverterParameter=About}" />
                     </Grid>
                 </ScrollViewer>
+                <!-- To the top and to the bottom of a long page (a player's wish, 2026-12-02, with almost 100 mods): a tab on
+                     the window's bottom edge, left of the scroll bar, as a part of the frame. See OnPageScrollChanged. -->
+                <Border x:Name="PageJumps" Grid.Row="1" Margin="0,0,18,0" Padding="3,3,3,2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Visibility="Collapsed" Background="{StaticResource Brush.PanelSolid}" BorderBrush="{StaticResource Brush.Accent}"
+                        BorderThickness="1,1,1,0" CornerRadius="6,6,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PageTop" Style="{StaticResource Button.PageJump}" Content="&#xE70E;"
+                                ToolTip="{ui:Loc 'To the top'}" AutomationProperties.Name="{ui:Loc 'To the top'}" Click="OnPageTop" />
+                        <Rectangle Width="1" Margin="3,5" Fill="{StaticResource Brush.LineStrong}" />
+                        <Button x:Name="PageBottom" Style="{StaticResource Button.PageJump}" Content="&#xE70D;"
+                                ToolTip="{ui:Loc 'To the bottom'}" AutomationProperties.Name="{ui:Loc 'To the bottom'}" Click="OnPageBottom" />
+                    </StackPanel>
+                </Border>
             </Grid>
         </Grid>
 

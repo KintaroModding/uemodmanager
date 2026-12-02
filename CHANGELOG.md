@@ -4,6 +4,10 @@ What changed in each release of UE MM, newest first: one short line per change.
 The app shows this list (the **Changelog** link in the sidebar's update box), so
 every release adds its section at the top, as `## <version> (<yyyy-mm-dd>)`.
 
+## 2.6.0 (2026-12-02)
+- Mods page: while the update check or the openmods list found newer versions, Updatable beside All, Enabled and Disabled shows only those mods
+- A long page has a tab on the window's bottom edge with arrows to its top and its bottom
+
 ## 2.5.1 (2026-11-21)
 - The install review starts at the top for each download, so its choices are always in view
 

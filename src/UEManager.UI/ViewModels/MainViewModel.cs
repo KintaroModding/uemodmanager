@@ -78,6 +78,7 @@ public sealed partial class MainViewModel : LocalizedObservableObject
             {
                 ModStateFilter.Enabled => mod.Enabled,
                 ModStateFilter.Disabled => !mod.Enabled,
+                ModStateFilter.Updatable => mod.IsUpdateAvailable,
                 _ => true,
             };
         stateFilter = Enum.TryParse<ModStateFilter>(settings.ModsState, out var state) ? state : ModStateFilter.All;
@@ -1856,7 +1857,8 @@ public sealed partial class MainViewModel : LocalizedObservableObject
 
     partial void OnStateFilterChanged(ModStateFilter value)
     {
-        settings.ModsState = value == ModStateFilter.All ? null : value.ToString();
+        // Updatable is not kept: at the next start no check has run yet, and the list would look empty.
+        settings.ModsState = value is ModStateFilter.All or ModStateFilter.Updatable ? null : value.ToString();
         SaveSettings();
         RefreshModsFilter();
         RefreshTagFilters();
@@ -1878,13 +1880,24 @@ public sealed partial class MainViewModel : LocalizedObservableObject
     internal void RefreshTagFilters()
     {
         var enabled = Mods.Count(mod => mod.Enabled);
+        var updatable = Mods.Count(mod => mod.IsUpdateAvailable);
+        // The last update installed: back to all mods, as for a tag no mod has any more.
+        if (StateFilter == ModStateFilter.Updatable && updatable == 0)
+        {
+            StateFilter = ModStateFilter.All;
+            return;
+        }
         TagFilterItem State(string label, ModStateFilter state)
         {
             var active = StateFilter == state;
             return new TagFilterItem(label, active, new RelayCommand(() => StateFilter = active ? ModStateFilter.All : state));
         }
-        StateFilters = [State(L.F($"All ({Mods.Count})"), ModStateFilter.All), State(L.F($"Enabled ({enabled})"), ModStateFilter.Enabled),
+        List<TagFilterItem> states = [State(L.F($"All ({Mods.Count})"), ModStateFilter.All), State(L.F($"Enabled ({enabled})"), ModStateFilter.Enabled),
             State(L.F($"Disabled ({Mods.Count - enabled})"), ModStateFilter.Disabled)];
+        // Only while an update check or the openmods list found newer versions.
+        if (updatable > 0)
+            states.Add(State(L.F($"Updatable ({updatable})"), ModStateFilter.Updatable));
+        StateFilters = states;
         OnPropertyChanged(nameof(HasFilterRow));
         var tags = ModTags.Count(Mods.Select(mod => mod.Record));
         if (SelectedTag is not null && !tags.Any(entry => entry.Tag.Equals(SelectedTag, StringComparison.OrdinalIgnoreCase)))
