@@ -50,6 +50,8 @@ public static class JsonFile
                     FileSystem.TryDeleteFile(temp);
                     throw;
                 }
+                // In the log, so a report shows when another program held the file.
+                Log.Warn($"'{path}' is in use and was not replaced yet ({ex.Message}). Trying again ({attempt + 1} of {Attempts}).");
                 Thread.Sleep(RetryDelay);
             }
         }

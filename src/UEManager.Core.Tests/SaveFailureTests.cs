@@ -111,9 +111,17 @@ public class SaveFailureTests : IDisposable
     {
         var mod = Install(Download("Sharp"));
         var hold = HoldList();
-        _ = Task.Delay(200).ContinueWith(_ => hold.Dispose());
 
-        manager.SetEnabled(mod.Id, false);
+        // The hold ends when the first try to save the list fails, as another program lets go of a file: the next try
+        // finds it free. A timer ended it before, which a busy machine could delay past every try (a test that failed
+        // now and then, 2026-12-02).
+        using (Log.Watch(line =>
+               {
+                   if (line.Level == "WARN" && line.Message.Contains("mods.json", StringComparison.OrdinalIgnoreCase))
+                       hold.Dispose();
+               }))
+            manager.SetEnabled(mod.Id, false);
+        hold.Dispose();
 
         Assert.False(File.Exists(Deployed("Sharp_P.pak")));
         Assert.False(AfterRestart(mod.Id).Enabled);
